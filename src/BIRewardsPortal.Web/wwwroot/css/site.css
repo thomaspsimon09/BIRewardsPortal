@@ -1,0 +1,15 @@
+body { font-family: Segoe UI, Arial, sans-serif; margin: 0; color: #15202b; }
+.topnav { display: flex; gap: 16px; align-items: center; padding: 12px 20px; background: #15202b; }
+.topnav a, .topnav button { color: #fff; text-decoration: none; background: none; border: none; cursor: pointer; font-size: 14px; }
+.topnav .brand { font-weight: bold; margin-right: 20px; }
+.content { padding: 20px; }
+.data-table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+.data-table th, .data-table td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; font-size: 14px; }
+.data-table th { background: #f0f0f0; }
+.row-warning { background: #fdecea; }
+.inline-form { display: inline; margin-right: 6px; }
+.inline-card { display: flex; flex-direction: column; gap: 6px; max-width: 360px; padding: 16px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px; }
+.login-page { display: flex; align-items: center; justify-content: center; height: 100vh; background: #f4f4f4; }
+.login-card { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: #fff; border-radius: 8px; width: 300px; }
+.error { color: #a32d2d; }
+.hint { color: #666; font-size: 13px; }

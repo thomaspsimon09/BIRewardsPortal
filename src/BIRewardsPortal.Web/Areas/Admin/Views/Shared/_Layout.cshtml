@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>BI Rewards Admin</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <nav class="topnav">
+        <span class="brand">BI Rewards - Admin</span>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-area="Admin" asp-controller="Resellers" asp-action="Index">Resellers</a>
+            <a asp-area="Admin" asp-controller="GpRules" asp-action="Index">GP rule</a>
+            <a asp-area="Admin" asp-controller="SoaImport" asp-action="Index">SOA uploads</a>
+            <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                <button type="submit">Log out</button>
+            </form>
+        }
+    </nav>
+    <main class="content">
+        @RenderBody()
+    </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<h1>Upload Statement of Accounts</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="error">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@error.ErrorMessage</p>
+        }
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data" class="inline-card">
+    @Html.AntiForgeryToken()
+    <label>Period label (e.g. 2026-W48, or a campaign name)</label>
+    <input type="text" name="periodLabel" required />
+    <label>Excel file (.xlsx)</label>
+    <input type="file" name="file" accept=".xlsx" required />
+    <button type="submit">Upload and validate</button>
+</form>
+
+<p class="hint">
+    Expected columns (placeholder until confirmed against the real template):
+    ResellerCode, InvoiceNo, InvoiceDate, BrandCode, GPAmount - one header row, data from row 2.
+</p>

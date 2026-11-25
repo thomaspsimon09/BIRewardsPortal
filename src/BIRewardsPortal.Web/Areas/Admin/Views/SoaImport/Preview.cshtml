@@ -1,0 +1,34 @@
+@model List<SoaLine>
+@{
+    var batch = (SoaBatch)ViewBag.Batch;
+}
+<h1>Batch preview: @batch.FileName</h1>
+<p>Period: @batch.PeriodLabel | Status: @batch.Status | Rows: @batch.RowCount | Total GP: @batch.TotalGPAmount?.ToString("N3")</p>
+
+@if (batch.Status == "PendingReview")
+{
+    <form asp-action="Approve" asp-route-batchId="@batch.BatchId" method="post"
+          onsubmit="return confirm('Approve this batch? Matched rows will post to the points ledger immediately.');">
+        @Html.AntiForgeryToken()
+        <button type="submit">Approve batch and post points</button>
+    </form>
+}
+
+<table class="data-table">
+    <thead>
+        <tr><th>Reseller code</th><th>Invoice</th><th>Date</th><th>Brand</th><th>GP amount</th><th>Match status</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var l in Model)
+        {
+            <tr class="@(l.MatchStatus != "Matched" ? "row-warning" : "")">
+                <td>@l.ResellerCodeRaw</td>
+                <td>@l.InvoiceNo</td>
+                <td>@l.InvoiceDate</td>
+                <td>@l.BrandCodeRaw</td>
+                <td>@l.GPAmount.ToString("N3")</td>
+                <td>@l.MatchStatus</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,71 @@
+using System.Security.Claims;
+using BIRewardsPortal.Web.Data;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BIRewardsPortal.Web.Areas.Admin.Controllers;
+
+[Area("Admin")]
+public class AccountController : Controller
+{
+    private readonly AppDbContext _db;
+    private readonly PasswordHasher<Data.Entities.AdminUser> _hasher = new();
+
+    public AccountController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Login(string? returnUrl = null)
+    {
+        ViewBag.ReturnUrl = returnUrl;
+        return View();
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(string email, string password, string? returnUrl = null)
+    {
+        var admin = await _db.AdminUsers.FirstOrDefaultAsync(a => a.Email == email && a.Status == "Active");
+
+        if (admin is null || _hasher.VerifyHashedPassword(admin, admin.PasswordHash, password)
+                == PasswordVerificationResult.Failed)
+        {
+            ModelState.AddModelError(string.Empty, "Incorrect email or password.");
+            ViewBag.ReturnUrl = returnUrl;
+            return View();
+        }
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, admin.AdminUserId.ToString()),
+            new(ClaimTypes.Name, admin.FullName),
+            new(ClaimTypes.Email, admin.Email),
+            new(ClaimTypes.Role, admin.Role)
+        };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity));
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+
+        return RedirectToAction("Index", "Resellers");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return RedirectToAction(nameof(Login));
+    }
+}

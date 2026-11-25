@@ -1,0 +1,29 @@
+@model List<GPConversionRule>
+<h1>GP-to-points conversion rule</h1>
+
+<form asp-action="Create" method="post" class="inline-card">
+    @Html.AntiForgeryToken()
+    <label>Points per BHD of eligible GP</label>
+    <input type="number" step="0.0001" name="pointsPerBHD" required />
+    <label>Effective from</label>
+    <input type="date" name="effectiveFrom" required />
+    <button type="submit">Create new rule</button>
+</form>
+
+<h2>History</h2>
+<table class="data-table">
+    <thead>
+        <tr><th>Points / BHD</th><th>Effective from</th><th>Effective to</th><th>Active</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.PointsPerBHD</td>
+                <td>@r.EffectiveFrom</td>
+                <td>@(r.EffectiveTo?.ToString() ?? "-")</td>
+                <td>@(r.IsActive ? "Yes" : "No")</td>
+            </tr>
+        }
+    </tbody>
+</table>

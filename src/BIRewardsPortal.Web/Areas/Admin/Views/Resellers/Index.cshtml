@@ -1,0 +1,52 @@
+@model List<Reseller>
+<h1>Resellers</h1>
+
+<div class="filters">
+    <a asp-action="Index">All</a> |
+    <a asp-action="Index" asp-route-statusFilter="Pending">Pending</a> |
+    <a asp-action="Index" asp-route-statusFilter="Approved">Approved</a> |
+    <a asp-action="Index" asp-route-statusFilter="Suspended">Suspended</a>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Registered</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.ResellerCode</td>
+                <td>@r.CompanyName</td>
+                <td>@r.Email</td>
+                <td>@r.PhoneNumber</td>
+                <td>@r.Status</td>
+                <td>@r.CreatedDate.ToString("yyyy-MM-dd")</td>
+                <td>
+                    @if (r.Status == "Pending")
+                    {
+                        <form asp-action="Approve" asp-route-id="@r.ResellerId" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Approve</button>
+                        </form>
+                    }
+                    @if (r.Status != "Suspended")
+                    {
+                        <form asp-action="Suspend" asp-route-id="@r.ResellerId" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Suspend</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

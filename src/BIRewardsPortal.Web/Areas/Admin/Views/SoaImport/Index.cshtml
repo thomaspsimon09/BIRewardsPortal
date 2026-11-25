@@ -1,0 +1,24 @@
+@model List<SoaBatch>
+<h1>SOA uploads</h1>
+
+<p><a asp-action="Upload">Upload a new Statement of Accounts file</a></p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>File</th><th>Period</th><th>Rows</th><th>Total GP</th><th>Status</th><th>Uploaded</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                <td>@b.FileName</td>
+                <td>@b.PeriodLabel</td>
+                <td>@b.RowCount</td>
+                <td>@b.TotalGPAmount?.ToString("N3")</td>
+                <td>@b.Status</td>
+                <td>@b.UploadedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td><a asp-action="Preview" asp-route-batchId="@b.BatchId">View</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

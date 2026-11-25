@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>bi-rewards-portal-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <!-- Cookie authentication (AddAuthentication().AddCookie()) ships in the ASP.NET Core
+         shared framework already via Microsoft.NET.Sdk.Web - no separate package needed. -->
+    <PackageReference Include="ClosedXML" Version="0.102.2" />
+    <PackageReference Include="Twilio" Version="7.3.0" />
+  </ItemGroup>
+
+</Project>
