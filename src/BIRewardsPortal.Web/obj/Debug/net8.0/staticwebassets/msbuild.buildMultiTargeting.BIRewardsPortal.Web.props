@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\BIRewardsPortal.Web.props" />
-</Project>
