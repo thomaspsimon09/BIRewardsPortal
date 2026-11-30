@@ -5,6 +5,8 @@
 <p>
     Logged in as <strong>@Model.CompanyName</strong> (NAV: @Model.NavCustomerCode)
     &nbsp;|&nbsp;
+    <a asp-controller="Catalog" asp-action="Index">Redeem Points</a>
+    &nbsp;|&nbsp;
     <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
         @Html.AntiForgeryToken()
         <button type="submit">Logout</button>

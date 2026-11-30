@@ -1,0 +1,50 @@
+@model BIRewardsPortal.Web.Controllers.CatalogViewModel
+<p><a asp-controller="Home" asp-action="Index">Back to Dashboard</a></p>
+<h1>Rewards Catalog</h1>
+
+<p>Available points: <strong>@Model.PointsBalance.ToString("N0")</strong></p>
+
+@if (TempData["Success"] != null)
+{
+    <p class="success-message">@TempData["Success"]</p>
+}
+@if (TempData["Error"] != null)
+{
+    <p class="error-message">@TempData["Error"]</p>
+}
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Voucher</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Points Cost</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model.Vouchers)
+        {
+            <tr>
+                <td>@v.Name</td>
+                <td>@(v.Brand ?? "-")</td>
+                <td>@v.Category</td>
+                <td>@v.PointsCost.ToString("N0")</td>
+                <td>
+                    @if (Model.PointsBalance >= v.PointsCost)
+                    {
+                        <form asp-action="Redeem" asp-route-voucherId="@v.VoucherId" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Redeem</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span>Not enough points</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

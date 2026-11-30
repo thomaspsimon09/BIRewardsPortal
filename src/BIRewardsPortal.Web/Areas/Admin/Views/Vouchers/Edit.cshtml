@@ -1,0 +1,40 @@
+@model Voucher
+@{
+    ViewData["Title"] = "Edit Voucher";
+}
+<h1>Edit Voucher</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="validation-summary">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@error.ErrorMessage</p>
+        }
+    </div>
+}
+
+<form asp-action="Edit" asp-route-id="@Model.VoucherId" method="post">
+    @Html.AntiForgeryToken()
+
+    <label>Name</label>
+    <input type="text" name="name" value="@Model.Name" required />
+
+    <label>Brand</label>
+    <input type="text" name="brand" value="@Model.Brand" />
+
+    <label>Category</label>
+    <input type="text" name="category" value="@Model.Category" />
+
+    <label>Points Cost</label>
+    <input type="number" name="pointsCost" value="@Model.PointsCost" min="1" step="1" required />
+
+    <label>Image URL</label>
+    <input type="text" name="imageUrl" value="@Model.ImageUrl" />
+
+    <label>Stock Quantity (leave blank for unlimited)</label>
+    <input type="number" name="stockQty" value="@Model.StockQty" min="0" step="1" />
+
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

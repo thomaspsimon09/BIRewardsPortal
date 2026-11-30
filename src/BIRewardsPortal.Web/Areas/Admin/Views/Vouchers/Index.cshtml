@@ -1,0 +1,38 @@
+@model List<Voucher>
+<h1>Rewards Catalog (Vouchers)</h1>
+
+<p><a asp-action="Create">+ Add New Voucher</a></p>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Points Cost</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.Name</td>
+                <td>@(v.Brand ?? "-")</td>
+                <td>@v.Category</td>
+                <td>@v.PointsCost.ToString("N0")</td>
+                <td>@(v.StockQty?.ToString("N0") ?? "Unlimited")</td>
+                <td>@(v.IsActive ? "Active" : "Inactive")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@v.VoucherId">Edit</a>
+                    <form asp-action="ToggleActive" asp-route-id="@v.VoucherId" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">@(v.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Add Voucher";
+}
+<h1>Add Voucher</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="validation-summary">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@error.ErrorMessage</p>
+        }
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <label>Name</label>
+    <input type="text" name="name" required />
+
+    <label>Brand</label>
+    <input type="text" name="brand" />
+
+    <label>Category</label>
+    <input type="text" name="category" placeholder="e.g. Gift Cards, Electronics, Travel, Dining" />
+
+    <label>Points Cost</label>
+    <input type="number" name="pointsCost" min="1" step="1" required />
+
+    <label>Image URL</label>
+    <input type="text" name="imageUrl" />
+
+    <label>Stock Quantity (leave blank for unlimited)</label>
+    <input type="number" name="stockQty" min="0" step="1" />
+
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

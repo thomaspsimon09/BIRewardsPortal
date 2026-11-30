@@ -1,0 +1,47 @@
+@model List<BIRewardsPortal.Web.Areas.Admin.Controllers.RedemptionRow>
+<h1>Redemption Requests</h1>
+
+<div class="filters">
+    <a asp-action="Index" asp-route-statusFilter="Pending">Pending</a> |
+    <a asp-action="Index" asp-route-statusFilter="Approved">Approved</a> |
+    <a asp-action="Index" asp-route-statusFilter="Rejected">Rejected</a> |
+    <a asp-action="Index" asp-route-statusFilter="">All</a>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Reseller</th>
+            <th>Voucher</th>
+            <th>Points</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@r.ResellerCompanyName</td>
+                <td>@r.VoucherName</td>
+                <td>@((-r.PointsAmount).ToString("N0"))</td>
+                <td>@r.Status</td>
+                <td>
+                    @if (r.Status == "Pending")
+                    {
+                        <form asp-action="Approve" asp-route-id="@r.LedgerId" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Approve</button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@r.LedgerId" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Reject</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -20,6 +20,7 @@ builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<OtpService>();
 builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddScoped<SoaImportService>();
+builder.Services.AddScoped<PointsBalanceService>();
 
 builder.Services.AddScoped<IPasswordHasher<Reseller>, PasswordHasher<Reseller>>();
 
@@ -55,19 +56,8 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-if (app.Configuration.GetValue<bool>("Otp:SkipForTesting"))
-{
-    app.Logger.LogWarning(
-        "Otp:SkipForTesting is TRUE - phone/SMS OTP verification is being bypassed for ALL reseller " +
-        "registrations. This must be set back to false before any real reseller registers.");
-}
-
-if (app.Configuration.GetValue<bool>("Otp:SkipEmailForTesting"))
-{
-    app.Logger.LogWarning(
-        "Otp:SkipEmailForTesting is TRUE - email OTP verification is being bypassed for ALL reseller " +
-        "registrations. This must be set back to false before any real reseller registers.");
-}
+if (app.Configuration.GetValue<bool>("Otp:SkipForTesting")) { app.Logger.LogWarning("OTP SkipForTesting is enabled - registration will bypass OTP verification."); }
+if (app.Configuration.GetValue<bool>("Otp:SkipEmailForTesting")) { app.Logger.LogWarning("Otp:SkipEmailForTesting is enabled - email OTP delivery is bypassed."); }
 
 if (!app.Environment.IsDevelopment())
 {
@@ -82,12 +72,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "areas", pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

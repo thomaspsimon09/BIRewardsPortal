@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BIRewardsPortal.Web.Data;
+using BIRewardsPortal.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,10 +12,12 @@ namespace BIRewardsPortal.Web.Controllers;
 public class HomeController : Controller
 {
     private readonly AppDbContext _db;
+    private readonly PointsBalanceService _balanceService;
 
-    public HomeController(AppDbContext db)
+    public HomeController(AppDbContext db, PointsBalanceService balanceService)
     {
         _db = db;
+        _balanceService = balanceService;
     }
 
     public async Task<IActionResult> Index()
@@ -32,14 +35,10 @@ public class HomeController : Controller
             return View();
         }
 
-        // ASSUMPTION, not confirmed: summing ALL PointsLedger rows for this reseller,
-        // no Status filter, because the table is currently empty and I have no evidence
-        // of what Status values SoaImportService.ApproveBatchAsync actually writes.
-        // Revisit once a real SOA batch has been approved - exclude any
-        // "Reversed"/"Void"-style status from the balance if one exists.
-        var pointsBalance = await _db.PointsLedger
-            .Where(l => l.ResellerId == resellerId)
-            .SumAsync(l => (decimal?)l.PointsAmount) ?? 0m;
+        // Available balance = Approved rows + still-Pending Redemption rows (reserved).
+        // See PointsBalanceService for why Pending BaseGP/CampaignBonus rows do NOT
+        // count here - only approved earnings are spendable.
+        var pointsBalance = await _balanceService.GetAvailableBalanceAsync(resellerId);
 
         var recentEntries = await _db.PointsLedger
             .Where(l => l.ResellerId == resellerId)

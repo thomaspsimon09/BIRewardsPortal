@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
     public DbSet<NavCustomer> NavCustomers => Set<NavCustomer>();
+    public DbSet<Voucher> Vouchers => Set<Voucher>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -88,6 +89,14 @@ public class AppDbContext : DbContext
             e.Property(n => n.NavCustomerCode).HasMaxLength(8);
             e.Property(n => n.NavCustomerName).HasMaxLength(200);
             e.Property(n => n.Address).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<Voucher>(e =>
+        {
+            e.Property(v => v.PointsCost).HasColumnType("decimal(14,2)");
+            e.Property(v => v.Name).HasMaxLength(200);
+            e.Property(v => v.Brand).HasMaxLength(100);
+            e.Property(v => v.Category).HasMaxLength(50);
         });
     }
 }

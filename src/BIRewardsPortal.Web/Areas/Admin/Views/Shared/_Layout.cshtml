@@ -11,6 +11,8 @@
         @if (User.Identity?.IsAuthenticated == true)
         {
             <a asp-area="Admin" asp-controller="Resellers" asp-action="Index">Resellers</a>
+            <a asp-area="Admin" asp-controller="Vouchers" asp-action="Index">Vouchers</a>
+            <a asp-area="Admin" asp-controller="Redemptions" asp-action="Index">Redemptions</a>
             <a asp-area="Admin" asp-controller="GpRules" asp-action="Index">GP rule</a>
             <a asp-area="Admin" asp-controller="SoaImport" asp-action="Index">SOA uploads</a>
             <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
