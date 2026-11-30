@@ -1,11 +1,9 @@
 @{
-    Layout = null;
+    ViewData["Title"] = "Home";
 }
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8" /><title>BI Rewards Portal</title></head>
-<body>
-    <p>BI Rewards Portal. Admin sign-in: <a href="/Admin/Account/Login">/Admin/Account/Login</a></p>
-    <p>The reseller-facing portal is phase 2 of this build and is not live yet.</p>
-</body>
-</html>
+<h2>iPoint Rewards</h2>
+<p>Welcome to the iPoint Rewards portal for channel partners.</p>
+<p>
+    <a asp-controller="Account" asp-action="Login">Reseller Login</a> |
+    <a asp-controller="Account" asp-action="Register">Register as a Reseller</a>
+</p>

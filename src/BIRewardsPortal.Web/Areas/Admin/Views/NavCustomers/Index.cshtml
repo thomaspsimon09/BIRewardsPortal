@@ -1,0 +1,33 @@
+@model List<NavCustomer>
+<h1>NAV Customers</h1>
+
+<p><a asp-action="Create">+ Add new NAV customer</a></p>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Address</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var n in Model)
+        {
+            <tr>
+                <td>@n.NavCustomerCode</td>
+                <td>@n.NavCustomerName</td>
+                <td>@n.Address</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@n.NavCustomerId">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@n.NavCustomerId" method="post" class="inline-form"
+                          onsubmit="return confirm('Delete @n.NavCustomerCode - @n.NavCustomerName? This cannot be undone.');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

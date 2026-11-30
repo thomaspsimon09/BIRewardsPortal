@@ -24,7 +24,7 @@
         @foreach (var r in Model)
         {
             <tr>
-                <td>@r.ResellerCode</td>
+                <td>@r.NavCustomerCode</td>
                 <td>@r.CompanyName</td>
                 <td>@r.Email</td>
                 <td>@r.PhoneNumber</td>
@@ -33,16 +33,24 @@
                 <td>
                     @if (r.Status == "Pending")
                     {
-                        <form asp-action="Approve" asp-route-id="@r.ResellerId" method="post" class="inline-form">
-                            @Html.AntiForgeryToken()
-                            <button type="submit">Approve</button>
-                        </form>
+                        <a asp-action="ApproveForm" asp-route-id="@r.ResellerId">Approve</a>
+                    }
+                    @if (r.Status == "Approved")
+                    {
+                        <a asp-action="Edit" asp-route-id="@r.ResellerId">Edit</a>
                     }
                     @if (r.Status != "Suspended")
                     {
                         <form asp-action="Suspend" asp-route-id="@r.ResellerId" method="post" class="inline-form">
                             @Html.AntiForgeryToken()
                             <button type="submit">Suspend</button>
+                        </form>
+                    }
+                    @if (r.Status == "Suspended")
+                    {
+                        <form asp-action="Reactivate" asp-route-id="@r.ResellerId" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Reactivate</button>
                         </form>
                     }
                 </td>

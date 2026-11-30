@@ -5,6 +5,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BIRewardsPortal.Web.Services;
 
+public enum OtpChannel
+{
+    Sms,
+    Email
+}
+
 public enum OtpCheckResult
 {
     Approved,
@@ -24,17 +30,27 @@ public class OtpService
 
     private readonly AppDbContext _db;
     private readonly ISmsProvider _sms;
+    private readonly IEmailSender _email;
 
-    public OtpService(AppDbContext db, ISmsProvider sms)
+    public OtpService(AppDbContext db, ISmsProvider sms, IEmailSender email)
     {
         _db = db;
         _sms = sms;
+        _email = email;
     }
 
-    public async Task<(bool Sent, string? Error)> SendAsync(int resellerId, string phoneNumber, CancellationToken ct = default)
+    public Task<(bool Sent, string? Error)> SendSmsAsync(int resellerId, string phoneNumber, CancellationToken ct = default)
+        => SendInternalAsync(resellerId, OtpChannel.Sms, phoneNumber, ct);
+
+    public Task<(bool Sent, string? Error)> SendEmailAsync(int resellerId, string emailAddress, CancellationToken ct = default)
+        => SendInternalAsync(resellerId, OtpChannel.Email, emailAddress, ct);
+
+    private async Task<(bool Sent, string? Error)> SendInternalAsync(int resellerId, OtpChannel channel, string destination, CancellationToken ct)
     {
+        var channelName = channel.ToString();
+
         var recentSends = await _db.RegistrationOtps
-            .Where(o => o.ResellerId == resellerId)
+            .Where(o => o.ResellerId == resellerId && o.Channel == channelName)
             .OrderByDescending(o => o.CreatedDate)
             .Take(MaxSendsPerRegistration)
             .ToListAsync(ct);
@@ -56,7 +72,9 @@ public class OtpService
         var otp = new RegistrationOtp
         {
             ResellerId = resellerId,
-            PhoneNumber = phoneNumber,
+            Channel = channelName,
+            PhoneNumber = channel == OtpChannel.Sms ? destination : string.Empty,
+            EmailAddress = channel == OtpChannel.Email ? destination : null,
             CodeHash = HashCode(code),
             ExpiresAt = DateTime.UtcNow.Add(Expiry),
             Attempts = 0,
@@ -67,15 +85,26 @@ public class OtpService
         _db.RegistrationOtps.Add(otp);
         await _db.SaveChangesAsync(ct);
 
-        await _sms.SendOtpAsync(phoneNumber, code, ct);
+        if (channel == OtpChannel.Sms)
+        {
+            await _sms.SendOtpAsync(destination, code, ct);
+        }
+        else
+        {
+            var body = $"<p>Your iPoint Rewards verification code is:</p><h2>{code}</h2>" +
+                       "<p>This code expires in 5 minutes. If you didn't request this, you can ignore this email.</p>";
+            await _email.SendAsync(destination, "Your iPoint Rewards verification code", body, ct);
+        }
 
         return (true, null);
     }
 
-    public async Task<OtpCheckResult> VerifyAsync(int resellerId, string enteredCode, CancellationToken ct = default)
+    public async Task<OtpCheckResult> VerifyAsync(int resellerId, OtpChannel channel, string enteredCode, CancellationToken ct = default)
     {
+        var channelName = channel.ToString();
+
         var otp = await _db.RegistrationOtps
-            .Where(o => o.ResellerId == resellerId && !o.Verified)
+            .Where(o => o.ResellerId == resellerId && o.Channel == channelName && !o.Verified)
             .OrderByDescending(o => o.CreatedDate)
             .FirstOrDefaultAsync(ct);
 

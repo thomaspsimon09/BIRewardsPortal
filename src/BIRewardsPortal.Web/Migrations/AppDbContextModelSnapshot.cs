@@ -207,6 +207,36 @@ namespace BIRewardsPortal.Web.Migrations
                     b.ToTable("GPConversionRules");
                 });
 
+            modelBuilder.Entity("BIRewardsPortal.Web.Data.Entities.NavCustomer", b =>
+                {
+                    b.Property<int>("NavCustomerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NavCustomerId"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("NavCustomerCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("NavCustomerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("NavCustomerId");
+
+                    b.HasIndex("NavCustomerCode")
+                        .IsUnique();
+
+                    b.ToTable("NavCustomers");
+                });
+
             modelBuilder.Entity("BIRewardsPortal.Web.Data.Entities.Notification", b =>
                 {
                     b.Property<int>("NotificationId")
@@ -239,6 +269,38 @@ namespace BIRewardsPortal.Web.Migrations
                     b.HasKey("NotificationId");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("BIRewardsPortal.Web.Data.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<int>("ResetId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ResetId"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ResellerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Used")
+                        .HasColumnType("bit");
+
+                    b.HasKey("ResetId");
+
+                    b.ToTable("PasswordResetTokens");
                 });
 
             modelBuilder.Entity("BIRewardsPortal.Web.Data.Entities.PointsLedgerEntry", b =>
@@ -297,12 +359,19 @@ namespace BIRewardsPortal.Web.Migrations
                     b.Property<int>("Attempts")
                         .HasColumnType("int");
 
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CodeHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("EmailAddress")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2");
@@ -349,6 +418,14 @@ namespace BIRewardsPortal.Web.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<bool>("EmailVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NavCustomerCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
@@ -359,10 +436,6 @@ namespace BIRewardsPortal.Web.Migrations
                     b.Property<bool>("PhoneVerified")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ResellerCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -372,8 +445,9 @@ namespace BIRewardsPortal.Web.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("ResellerCode")
-                        .IsUnique();
+                    b.HasIndex("NavCustomerCode")
+                        .IsUnique()
+                        .HasFilter("[NavCustomerCode] <> ''");
 
                     b.ToTable("Resellers");
                 });

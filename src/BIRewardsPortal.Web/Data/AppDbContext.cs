@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<Reseller> Resellers => Set<Reseller>();
     public DbSet<RegistrationOtp> RegistrationOtps => Set<RegistrationOtp>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<GPConversionRule> GPConversionRules => Set<GPConversionRule>();
     public DbSet<SoaBatch> SoaBatches => Set<SoaBatch>();
@@ -18,6 +19,7 @@ public class AppDbContext : DbContext
     public DbSet<PointsLedgerEntry> PointsLedger => Set<PointsLedgerEntry>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
+    public DbSet<NavCustomer> NavCustomers => Set<NavCustomer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,6 +27,7 @@ public class AppDbContext : DbContext
         // (Id or {ClassName}Id), so the key must be configured explicitly or
         // EF Core throws "requires a primary key to be defined" at migration time.
         modelBuilder.Entity<RegistrationOtp>().HasKey(o => o.OtpId);
+        modelBuilder.Entity<PasswordResetToken>().HasKey(t => t.ResetId);
         modelBuilder.Entity<GPConversionRule>().HasKey(r => r.RuleId);
         modelBuilder.Entity<SoaBatch>().HasKey(b => b.BatchId);
         modelBuilder.Entity<SoaLine>().HasKey(l => l.LineId);
@@ -33,8 +36,9 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Reseller>(e =>
         {
-            e.HasIndex(r => r.ResellerCode).IsUnique();
+            e.HasIndex(r => r.NavCustomerCode).IsUnique().HasFilter("[NavCustomerCode] <> ''");
             e.HasIndex(r => r.Email).IsUnique();
+            e.Property(r => r.NavCustomerCode).HasMaxLength(8);
             e.Property(r => r.CompanyName).HasMaxLength(200);
             e.Property(r => r.Email).HasMaxLength(256);
         });
@@ -76,6 +80,14 @@ public class AppDbContext : DbContext
         {
             e.Property(p => p.GPAmount).HasColumnType("decimal(14,3)");
             e.Property(p => p.PointsAmount).HasColumnType("decimal(14,2)");
+        });
+
+        modelBuilder.Entity<NavCustomer>(e =>
+        {
+            e.HasIndex(n => n.NavCustomerCode).IsUnique();
+            e.Property(n => n.NavCustomerCode).HasMaxLength(8);
+            e.Property(n => n.NavCustomerName).HasMaxLength(200);
+            e.Property(n => n.Address).HasMaxLength(500);
         });
     }
 }

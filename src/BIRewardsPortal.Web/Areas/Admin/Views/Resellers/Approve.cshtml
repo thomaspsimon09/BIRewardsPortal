@@ -1,0 +1,39 @@
+@model Reseller
+@{
+    var navCustomers = (List<NavCustomer>)ViewBag.NavCustomers;
+}
+<h1>Approve Reseller</h1>
+
+<div class="reseller-details">
+    <p><strong>Company name entered at registration:</strong> @Model.CompanyName</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+    <p><strong>Phone:</strong> @Model.PhoneNumber</p>
+    <p>
+        This name/phone/email was typed by the registrant and is not verified.
+        Confirm the correct NAV customer below - their company name will be replaced
+        with the authoritative NAV name, and this account will be bound to that code.
+    </p>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="validation-summary-errors">
+        @Html.ValidationSummary()
+    </div>
+}
+
+<form asp-action="Approve" asp-route-id="@Model.ResellerId" method="post">
+    @Html.AntiForgeryToken()
+    <label for="navCustomerId">Match to NAV Customer:</label>
+    <select name="navCustomerId" id="navCustomerId" required>
+        <option value="">-- select --</option>
+        @foreach (var n in navCustomers)
+        {
+            <option value="@n.NavCustomerId">
+                @n.NavCustomerCode - @n.NavCustomerName@(string.IsNullOrWhiteSpace(n.Address) ? "" : " (" + n.Address + ")")
+            </option>
+        }
+    </select>
+    <button type="submit">Confirm &amp; Approve</button>
+    <a asp-action="Index">Cancel</a>
+</form>

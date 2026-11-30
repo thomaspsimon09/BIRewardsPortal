@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Verify Your Account";
+    var resellerId = (int)ViewBag.ResellerId;
+    string channel = ViewBag.Channel;
+    string destination = ViewBag.Destination;
+    var isPhone = channel == "sms";
+}
+<h1>@(isPhone ? "Verify Your Mobile Number" : "Verify Your Email")</h1>
+@if (ViewBag.OtpError != null) { <div class="validation-summary-errors">@ViewBag.OtpError</div> }
+<p>Enter the 6-digit code sent to @destination.</p>
+<form asp-action="VerifyOtp" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="resellerId" value="@resellerId" />
+    <input type="hidden" name="channel" value="@channel" />
+    <div><label>Code</label><input name="code" maxlength="6" required /></div>
+    <button type="submit">Verify</button>
+</form>
+<form asp-action="ResendOtp" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="resellerId" value="@resellerId" />
+    <input type="hidden" name="channel" value="@channel" />
+    <button type="submit">Resend Code</button>
+</form>

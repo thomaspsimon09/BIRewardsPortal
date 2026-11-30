@@ -1,6 +1,16 @@
-﻿bin/
-obj/
+﻿# Build output
+**/bin/
+**/obj/
+
+# Certificates and secrets
+*.pfx
+*.pem
+*.key
+
+# Local uploads (real reseller data, not source)
+src/BIRewardsPortal.Web/wwwroot/soa-uploads/
+
+# Visual Studio / Rider junk
 .vs/
+.vscode/
 *.user
-appsettings.Development.json
-appsettings.Production.json

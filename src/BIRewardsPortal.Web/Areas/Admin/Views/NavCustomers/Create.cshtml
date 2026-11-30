@@ -1,0 +1,27 @@
+@model NavCustomer
+<h1>Add NAV Customer</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="validation-summary-errors">
+        @Html.ValidationSummary()
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div>
+        <label>NAV Code (8 characters)</label>
+        <input asp-for="NavCustomerCode" maxlength="8" required />
+    </div>
+    <div>
+        <label>Name</label>
+        <input asp-for="NavCustomerName" required />
+    </div>
+    <div>
+        <label>Address (optional)</label>
+        <input asp-for="Address" />
+    </div>
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

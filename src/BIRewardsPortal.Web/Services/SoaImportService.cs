@@ -61,11 +61,25 @@ public class SoaImportService
         var result = new SoaImportResult { BatchId = batch.BatchId };
 
         var resellersByCode = await _db.Resellers
-            .ToDictionaryAsync(r => r.ResellerCode.Trim().ToUpperInvariant(), r => r, ct);
+            .ToDictionaryAsync(r => r.NavCustomerCode.Trim().ToUpperInvariant(), r => r, ct);
         var brandsByCode = await _db.Brands
             .ToDictionaryAsync(b => b.BrandCode.Trim().ToUpperInvariant(), b => b, ct);
 
-        var seenInvoiceNumbers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Seed with invoice numbers from any PREVIOUSLY APPROVED batch, not just this
+        // file - otherwise re-uploading a file whose invoices already posted to the
+        // points ledger would silently double-pay those invoices (the in-file check
+        // alone only catches duplicates within the single workbook being imported).
+        // Deliberately scoped to Approved batches only: a batch that was uploaded but
+        // never approved (e.g. uploaded in error, or superseded by a corrected file)
+        // should not block re-uploading the same invoice numbers afterward.
+        var alreadyPostedInvoiceNumbers = await (
+            from l in _db.SoaLines
+            join b in _db.SoaBatches on l.BatchId equals b.BatchId
+            where b.Status == "Approved"
+            select l.InvoiceNo
+        ).ToListAsync(ct);
+
+        var seenInvoiceNumbers = new HashSet<string>(alreadyPostedInvoiceNumbers, StringComparer.OrdinalIgnoreCase);
 
         using var workbook = new XLWorkbook(storedFilePath);
         var sheet = workbook.Worksheet(1);

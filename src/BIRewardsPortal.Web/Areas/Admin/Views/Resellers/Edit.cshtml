@@ -1,0 +1,27 @@
+@model Reseller
+@{
+    ViewData["Title"] = "Edit NAV Binding";
+    var navCustomers = (List<NavCustomer>)ViewBag.NavCustomers;
+}
+<h1>Edit NAV Binding</h1>
+@if (!ViewData.ModelState.IsValid) { <div class="validation-summary-errors">@Html.ValidationSummary()</div> }
+
+<p><strong>Company:</strong> @Model.CompanyName</p>
+<p><strong>Email:</strong> @Model.Email</p>
+<p><strong>Current NAV Code:</strong> @Model.NavCustomerCode</p>
+
+<form asp-action="Edit" asp-route-id="@Model.ResellerId" method="post">
+    @Html.AntiForgeryToken()
+    <div>
+        <label>Correct NAV Customer</label>
+        <select name="navCustomerId" required>
+            <option value="">-- Select --</option>
+            @foreach (var n in navCustomers)
+            {
+                <option value="@n.NavCustomerId">@n.NavCustomerCode - @n.NavCustomerName</option>
+            }
+        </select>
+    </div>
+    <button type="submit">Save</button>
+</form>
+<p><a asp-action="Index">Back to Resellers</a></p>

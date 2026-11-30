@@ -1,0 +1,40 @@
+@model BIRewardsPortal.Web.Controllers.ResellerDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<p>
+    Logged in as <strong>@Model.CompanyName</strong> (NAV: @Model.NavCustomerCode)
+    &nbsp;|&nbsp;
+    <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+        @Html.AntiForgeryToken()
+        <button type="submit">Logout</button>
+    </form>
+</p>
+
+<h2>Points Balance: @Model.PointsBalance.ToString("N2")</h2>
+
+<h3>Recent Activity</h3>
+@if (!Model.RecentEntries.Any())
+{
+    <p>No activity yet.</p>
+}
+else
+{
+    <table border="1" cellpadding="4">
+        <thead>
+            <tr><th>Date</th><th>Source</th><th>Points</th><th>Status</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model.RecentEntries)
+            {
+                <tr>
+                    <td>@e.CreatedDate.ToString("yyyy-MM-dd")</td>
+                    <td>@e.SourceType</td>
+                    <td>@e.PointsAmount.ToString("N2")</td>
+                    <td>@e.Status</td>
+                    <td>@e.Notes</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

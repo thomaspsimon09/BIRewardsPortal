@@ -109,4 +109,37 @@ public class AccountController : Controller
         return Content($"Admin account created for {email}. You can now log in at /Admin/Account/Login. " +
                         "Set Admin:SetupKey to a new random value (or remove this action) now that it's used.");
     }
+
+    // RESET-PASSWORD BACKDOOR. Not one-time - it will run every time it's called,
+    // for any existing admin email, as long as the caller knows the current
+    // Admin:SetupKey. That's by design (you'll need it again), but it also means
+    // this is the single most sensitive endpoint in the app: anyone who learns
+    // the setup key can take over any admin account. Treat the setup key like a
+    // password, rotate it after every use, and consider deleting this action
+    // once a proper self-service change-password/forgot-password flow exists.
+    //
+    // Usage: browse to
+    //   /Admin/Account/ResetPassword?key=YOUR_SETUP_KEY&email=you@bi-bh.com&newPassword=SomeStrongPassword123!
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword(string key, string email, string newPassword,
+        [FromServices] IConfiguration config)
+    {
+        var expectedKey = config["Admin:SetupKey"];
+        if (string.IsNullOrEmpty(expectedKey) || key != expectedKey)
+            return NotFound(); // deliberately vague - don't reveal this endpoint exists
+
+        var admin = await _db.AdminUsers.FirstOrDefaultAsync(a => a.Email == email);
+        if (admin is null)
+            return Content("No admin user found with that email.");
+
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 12)
+            return Content("Password must be at least 12 characters.");
+
+        admin.PasswordHash = _hasher.HashPassword(admin, newPassword);
+        await _db.SaveChangesAsync();
+
+        return Content($"Password reset for {email}. You can now log in at /Admin/Account/Login. " +
+                        "Rotate Admin:SetupKey to a new value now that it's been used.");
+    }
 }
